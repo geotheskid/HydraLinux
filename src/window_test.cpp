@@ -7,6 +7,7 @@
 #include <chrono>
 #include <cmath>
 #include <cstdint>
+#include <cstdlib>
 #include <iostream>
 #include <limits>
 #include <stdexcept>
@@ -42,6 +43,11 @@ struct SwapchainState {
 class VulkanWindow {
 public:
     int run() {
+        if (const char* limit = std::getenv("HYDRALINUX_TEST_FRAMES")) {
+            char* end = nullptr;
+            const auto parsed = std::strtoull(limit, &end, 10);
+            if (end != limit && *end == '\\0') max_test_frames_ = parsed;
+        }
         if (SDL_Init(SDL_INIT_VIDEO) != 0)
             throw std::runtime_error(std::string("SDL_Init: ") + SDL_GetError());
         window_ = SDL_CreateWindow("HydraLinux Vulkan Runtime Test",
@@ -89,6 +95,7 @@ private:
     SwapchainState swap_{};
     std::size_t frame_ = 0;
     bool resize_ = false;
+    std::uint64_t max_test_frames_ = 0;
 
     void create_instance() {
         unsigned int count = 0;
@@ -400,6 +407,7 @@ private:
         const auto start = clock::now();
         auto sample_start = start;
         std::uint64_t frames = 0;
+        std::uint64_t total_frames = 0;
         bool running = true;
         while (running) {
             SDL_Event event{};
@@ -416,6 +424,8 @@ private:
             if (resize_) recreate_swapchain();
             draw_frame(elapsed);
             ++frames;
+            ++total_frames;
+            if (max_test_frames_ && total_frames >= max_test_frames_) running = false;
             const double sample_seconds = std::chrono::duration<double>(clock::now() - sample_start).count();
             if (sample_seconds >= 1.0) {
                 const double fps = static_cast<double>(frames) / sample_seconds;
