@@ -21,8 +21,26 @@ jobs:
           sudo apt-get install -y cmake ninja-build g++ libvulkan-dev libsdl2-dev mesa-vulkan-drivers xvfb xauth libcurl4-openssl-dev libssl-dev nlohmann-json3-dev
       - name: Check shell scripts
         run: bash -n scripts/build.sh scripts/check-gaming-stack.sh scripts/run-game.sh
+      - name: Determine release version
+        if: github.event_name != 'pull_request'
+        shell: bash
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            VERSION="${GITHUB_REF_NAME#v}"
+            RELEASE_TAG="$GITHUB_REF_NAME"
+          else
+            VERSION="0.5.${GITHUB_RUN_NUMBER}"
+            RELEASE_TAG="v${VERSION}"
+          fi
+          echo "HYDRALINUX_BUILD_VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "HYDRALINUX_RELEASE_TAG=$RELEASE_TAG" >> "$GITHUB_ENV"
       - name: Configure
-        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+        run: |
+          VERSION_ARG=()
+          if [[ -n "${HYDRALINUX_BUILD_VERSION:-}" ]]; then
+            VERSION_ARG+=("-DHYDRALINUX_BUILD_VERSION=${HYDRALINUX_BUILD_VERSION}")
+          fi
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release "${VERSION_ARG[@]}"
       - name: Build
         run: cmake --build build --parallel
       - name: Unit tests
@@ -69,10 +87,13 @@ jobs:
             SHA256SUMS
           if-no-files-found: error
       - name: Publish GitHub Release
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: github.event_name != 'pull_request'
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ env.HYDRALINUX_RELEASE_TAG }}
+          name: HydraLinux ${{ env.HYDRALINUX_BUILD_VERSION }}
           files: |
             HydraLinux-x86_64.AppImage
             SHA256SUMS
           generate_release_notes: true
+          make_latest: true
