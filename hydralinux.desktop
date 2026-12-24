@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=HydraLinux
+Comment=HydraLinux runtime and compatibility launcher
+Exec=hydralinux
+Icon=hydralinux
+Terminal=true
+Categories=Game;Utility;
+StartupNotify=true
