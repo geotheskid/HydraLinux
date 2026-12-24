@@ -6,7 +6,10 @@
 
 #include <algorithm>
 #include <cstdlib>
+#include <cctype>
 #include <filesystem>
+#include <cstdio>
+#include <optional>
 #include <fstream>
 #include <string>
 #include <vector>
@@ -58,7 +61,7 @@ public:
         load_font();
         load_selection();
         loop();
-        if (font_) TTF_CloseFont(font_);
+        for (auto& item : fonts_) if (item.second) TTF_CloseFont(item.second);
         SDL_DestroyRenderer(renderer_);
         SDL_DestroyWindow(window_);
         TTF_Quit();
@@ -68,7 +71,7 @@ public:
 private:
     SDL_Window* window_ = nullptr;
     SDL_Renderer* renderer_ = nullptr;
-    TTF_Font* font_ = nullptr;
+    std::vector<std::pair<int, TTF_Font*>> fonts_;
     fs::path selected_;
     std::string status_ = "Ready to configure your game";
     std::string active_tab_ = "Library";
@@ -81,9 +84,15 @@ private:
             "/usr/share/fonts/TTF/DejaVuSans.ttf",
             "/usr/share/fonts/truetype/liberation2/LiberationSans-Regular.ttf"
         };
+        std::string chosen;
         for (const auto& path : fonts) {
-            font_ = TTF_OpenFont(path.c_str(), 18);
-            if (font_) break;
+            TTF_Font* probe = TTF_OpenFont(path.c_str(), 18);
+            if (probe) { TTF_CloseFont(probe); chosen = path; break; }
+        }
+        if (chosen.empty()) return;
+        for (const int size : {10, 11, 12, 13, 14, 15, 16, 17, 18, 22, 27, 30}) {
+            if (TTF_Font* loaded = TTF_OpenFont(chosen.c_str(), size))
+                fonts_.push_back({size, loaded});
         }
     }
     void load_selection() {
@@ -120,9 +129,10 @@ private:
         }
     }
     void text(const std::string& value, int x, int y, SDL_Color color, int size = 18) {
-        if (!font_) return;
-        TTF_Font* use = font_;
-        TTF_SetFontSize(use, size);
+        TTF_Font* use = nullptr;
+        for (const auto& item : fonts_) if (item.first == size) { use = item.second; break; }
+        if (!use && !fonts_.empty()) use = fonts_[6].second;
+        if (!use) return;
         SDL_Surface* surface = TTF_RenderUTF8_Blended(use, value.c_str(), color);
         if (!surface) return;
         SDL_Texture* texture = SDL_CreateTextureFromSurface(renderer_, surface);
@@ -170,7 +180,10 @@ private:
         if (!choice) return;
         std::error_code ec;
         auto path = fs::canonical(*choice, ec);
-        if (ec || !fs::is_regular_file(path) || path.extension() != ".exe") {
+        std::string extension = path.extension().string();
+        std::transform(extension.begin(), extension.end(), extension.begin(),
+            [](unsigned char ch) { return static_cast<char>(std::tolower(ch)); });
+        if (ec || !fs::is_regular_file(path) || extension != ".exe") {
             status_ = "Choose an existing Windows .exe file";
             return;
         }
