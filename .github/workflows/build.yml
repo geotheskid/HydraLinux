@@ -1,10 +1,14 @@
-name: Linux build
+name: Linux build and AppImage release
 
 on:
   push:
     branches: [main]
+    tags: ["v*"]
   pull_request:
     branches: [main]
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -14,7 +18,7 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y cmake ninja-build g++ libvulkan-dev libsdl2-dev mesa-vulkan-drivers xvfb xauth
+          sudo apt-get install -y cmake ninja-build g++ libvulkan-dev libsdl2-dev mesa-vulkan-drivers xvfb xauth file patchelf desktop-file-utils
       - name: Check shell scripts
         run: bash -n scripts/build.sh scripts/check-gaming-stack.sh scripts/run-game.sh
       - name: Configure
@@ -25,14 +29,66 @@ jobs:
         run: ctest --test-dir build --output-on-failure
       - name: Vulkan swapchain smoke test (Mesa software GPU under Xvfb)
         run: xvfb-run -a env HYDRALINUX_TEST_FRAMES=120 ./build/hydralinux --window-test
-      - name: Package Linux test executable
+      - name: Prepare AppDir
+        run: |
+          install -Dm755 build/hydralinux AppDir/usr/bin/hydralinux
+          install -Dm644 README.md AppDir/usr/share/doc/hydralinux/README.md
+          chmod +x AppDir/AppRun
+          desktop-file-validate AppDir/usr/share/applications/hydralinux.desktop
+      - name: Download linuxdeploy
+        run: |
+          wget -q https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-x86_64.AppImage -O linuxdeploy
+          chmod +x linuxdeploy
+      - name: Build AppImage
+        run: |
+          ./linuxdeploy --appdir AppDir \
+            --executable AppDir/usr/bin/hydralinux \
+            --desktop-file AppDir/usr/share/applications/hydralinux.desktop \
+            --icon-file AppDir/usr/share/icons/hicolor/scalable/apps/hydralinux.svg \
+            --updateinformation "zsync|https://github.com/geotheskid/HydraLinux/releases/download/nightly/HydraLinux-x86_64.AppImage.zsync" \
+            --output appimage
+          mv HydraLinux*.AppImage HydraLinux-x86_64.AppImage
+          test -s HydraLinux-x86_64.AppImage
+          test -s HydraLinux-x86_64.AppImage.zsync
+      - name: Upload AppImage build
+        uses: actions/upload-artifact@v4
+        with:
+          name: hydralinux-appimage-x86_64
+          path: |
+            HydraLinux-x86_64.AppImage
+            HydraLinux-x86_64.AppImage.zsync
+          if-no-files-found: error
+      - name: Package diagnostic executable
         run: |
           mkdir -p package
           cp build/hydralinux README.md package/
           tar -czf hydralinux-linux-x86_64.tar.gz -C package .
-      - name: Upload Linux test build
+      - name: Upload diagnostic build
         uses: actions/upload-artifact@v4
         with:
           name: hydralinux-linux-x86_64
           path: hydralinux-linux-x86_64.tar.gz
           if-no-files-found: error
+
+  publish:
+    if: github.event_name == 'push'
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Download AppImage
+        uses: actions/download-artifact@v4
+        with:
+          name: hydralinux-appimage-x86_64
+          path: dist
+      - name: Publish GitHub release assets
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'nightly' }}
+          name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'HydraLinux Nightly' }}
+          prerelease: ${{ !startsWith(github.ref, 'refs/tags/') }}
+          make_latest: ${{ startsWith(github.ref, 'refs/tags/') }}
+          target_commitish: ${{ github.sha }}
+          generate_release_notes: true
+          files: |
+            dist/HydraLinux-x86_64.AppImage
+            dist/HydraLinux-x86_64.AppImage.zsync
