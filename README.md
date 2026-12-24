@@ -16,7 +16,7 @@ HydraLinux is not currently a playable GTA port. This repository builds a legiti
 - CMake/Ninja build, regression tests, and GitHub Actions build/test workflow.
 - Read-only host gaming-stack checker and optional Gamescope/MangoHud launch wrapper.
 
-The window test currently clears the swapchain to a smoothly changing color. It validates Vulkan device creation, presentation, frame submission, and resize handling; it is not yet a 3D renderer and does not load or run a game.
+The window test currently clears the swapchain to a smoothly changing color. It validates Vulkan device creation, presentation, frame submission, and resize handling; it is not yet a 3D renderer and does not load or run a game. CI runs a bounded 120-frame version on Mesa's software Vulkan driver under Xvfb and publishes a Linux x86_64 test executable artifact when all checks pass. Set `HYDRALINUX_TEST_FRAMES=120` to make the window test exit automatically after 120 presented frames (useful for automated smoke tests).
 
 ## Build on CachyOS
 
@@ -27,7 +27,7 @@ chmod +x scripts/build.sh
 ./scripts/build.sh
 ```
 
-Run the interactive Vulkan test (requires a graphical desktop session and a working Vulkan driver):
+Run the interactive Vulkan test (requires a graphical desktop session and a working Vulkan driver). It presents a smoothly changing clear color, updates the window title with an FPS estimate, and supports resizing. Press the window close button to exit:
 
 ```bash
 ./build/hydralinux --window-test
