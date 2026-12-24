@@ -55,7 +55,9 @@ jobs:
           wget -q https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-x86_64.AppImage -O linuxdeploy.AppImage
           chmod +x linuxdeploy.AppImage
           APPIMAGE_EXTRACT_AND_RUN=1 ./linuxdeploy.AppImage --appdir AppDir --executable AppDir/usr/bin/hydralinux --desktop-file AppDir/hydralinux.desktop --icon-file AppDir/hydralinux.svg --output appimage
-          mv HydraLinux*.AppImage HydraLinux-x86_64.AppImage
+          APPIMAGE_FILE=$(find . -maxdepth 1 -type f -name "*.AppImage" ! -name "linuxdeploy.AppImage" -print -quit)
+          test -n "$APPIMAGE_FILE"
+          mv "$APPIMAGE_FILE" HydraLinux-x86_64.AppImage
           sha256sum HydraLinux-x86_64.AppImage > SHA256SUMS
       - name: Upload AppImage build artifact
         if: github.event_name != 'pull_request'
