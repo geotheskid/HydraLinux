@@ -43,14 +43,14 @@ jobs:
           path: hydralinux-linux-x86_64.tar.gz
           if-no-files-found: error
       - name: Prepare AppDir
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: github.event_name != 'pull_request'
         run: |
           mkdir -p AppDir/usr/bin
           install -m 0755 build/hydralinux AppDir/usr/bin/hydralinux
           install -m 0644 hydralinux.desktop AppDir/hydralinux.desktop
           install -m 0644 hydralinux.svg AppDir/hydralinux.svg
       - name: Build AppImage
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: github.event_name != 'pull_request'
         run: |
           wget -q https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-x86_64.AppImage -O linuxdeploy.AppImage
           chmod +x linuxdeploy.AppImage
@@ -58,7 +58,7 @@ jobs:
           mv HydraLinux*.AppImage HydraLinux-x86_64.AppImage
           sha256sum HydraLinux-x86_64.AppImage > SHA256SUMS
       - name: Upload AppImage build artifact
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@v4
         with:
           name: HydraLinux-x86_64-AppImage
