@@ -12,7 +12,7 @@ HydraLinux integrates established upstream projects instead of maintaining priva
 | [Gamescope](https://github.com/ValveSoftware/gamescope) | Compositor, resolution management, scaling, frame pacing | Optional; enable only after checking compositor and driver support. |
 | [MangoHud](https://github.com/flightlessmango/MangoHud) | FPS, frametime, CPU/GPU utilization, temperatures and logging | Use for repeatable performance measurement. |
 | [GOverlay](https://github.com/benjamimgois/goverlay) | GUI configuration for overlays | Optional. |
-| [GameMode](https://github.com/FeralInteractive gamemode) | Per-game system performance optimization hooks | Optional; use distro-supported service/configuration. |
+| [GameMode](https://github.com/FeralInteractive/gamemode) | Per-game system performance optimization hooks | Optional; use distro-supported service/configuration. |
 
 HydraLinux does not bundle these projects' binaries or copy their source. Proton normally supplies matched DXVK and VKD3D-Proton components; do not globally layer competing copies over that runtime.
 
