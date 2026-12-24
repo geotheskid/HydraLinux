@@ -84,7 +84,7 @@ private:
     VkCommandPool command_pool_ = VK_NULL_HANDLE;
     std::array<VkCommandBuffer, kFramesInFlight> commands_{};
     std::array<VkSemaphore, kFramesInFlight> image_available_{};
-    std::array<VkSemaphore, kFramesInFlight> render_finished_{};
+    std::vector<VkSemaphore> render_finished_;
     std::array<VkFence, kFramesInFlight> in_flight_{};
     SwapchainState swap_{};
     std::size_t frame_ = 0;
@@ -208,12 +208,14 @@ private:
         fence.flags = VK_FENCE_CREATE_SIGNALED_BIT;
         for (std::size_t i = 0; i < kFramesInFlight; ++i) {
             vk_check(vkCreateSemaphore(device_, &semaphore, nullptr, &image_available_[i]), "vkCreateSemaphore");
-            vk_check(vkCreateSemaphore(device_, &semaphore, nullptr, &render_finished_[i]), "vkCreateSemaphore");
             vk_check(vkCreateFence(device_, &fence, nullptr, &in_flight_[i]), "vkCreateFence");
         }
     }
 
     void destroy_swapchain() {
+        for (auto semaphore : render_finished_)
+            if (semaphore) vkDestroySemaphore(device_, semaphore, nullptr);
+        render_finished_.clear();
         for (auto framebuffer : swap_.framebuffers)
             vkDestroyFramebuffer(device_, framebuffer, nullptr);
         if (swap_.render_pass) vkDestroyRenderPass(device_, swap_.render_pass, nullptr);
@@ -226,7 +228,8 @@ private:
         int w = 0, h = 0;
         SDL_Vulkan_GetDrawableSize(window_, &w, &h);
         while (w == 0 || h == 0) {
-            SDL_WaitEvent(nullptr);
+            SDL_Event wait_event{};
+            SDL_WaitEvent(&wait_event);
             SDL_Vulkan_GetDrawableSize(window_, &w, &h);
         }
         VkSurfaceCapabilitiesKHR caps{};
@@ -273,6 +276,10 @@ private:
         create.presentMode = VK_PRESENT_MODE_FIFO_KHR;
         create.clipped = VK_TRUE;
         vk_check(vkCreateSwapchainKHR(device_, &create, nullptr, &swap_.swapchain), "vkCreateSwapchainKHR");
+        render_finished_.resize(image_count, VK_NULL_HANDLE);
+        VkSemaphoreCreateInfo present_semaphore{VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO};
+        for (auto& semaphore : render_finished_)
+            vk_check(vkCreateSemaphore(device_, &present_semaphore, nullptr, &semaphore), "vkCreateSemaphore(present)");
         swap_.format = chosen.format;
         swap_.extent = extent;
         vk_check(vkGetSwapchainImagesKHR(device_, swap_.swapchain, &image_count, nullptr),
@@ -360,11 +367,11 @@ private:
         submit.commandBufferCount = 1;
         submit.pCommandBuffers = &commands_[frame_];
         submit.signalSemaphoreCount = 1;
-        submit.pSignalSemaphores = &render_finished_[frame_];
+        submit.pSignalSemaphores = &render_finished_[image_index];
         vk_check(vkQueueSubmit(graphics_queue_, 1, &submit, in_flight_[frame_]), "vkQueueSubmit");
         VkPresentInfoKHR present{VK_STRUCTURE_TYPE_PRESENT_INFO_KHR};
         present.waitSemaphoreCount = 1;
-        present.pWaitSemaphores = &render_finished_[frame_];
+        present.pWaitSemaphores = &render_finished_[image_index];
         present.swapchainCount = 1;
         present.pSwapchains = &swap_.swapchain;
         present.pImageIndices = &image_index;
@@ -426,7 +433,6 @@ private:
             destroy_swapchain();
             for (std::size_t i = 0; i < kFramesInFlight; ++i) {
                 if (image_available_[i]) vkDestroySemaphore(device_, image_available_[i], nullptr);
-                if (render_finished_[i]) vkDestroySemaphore(device_, render_finished_[i], nullptr);
                 if (in_flight_[i]) vkDestroyFence(device_, in_flight_[i], nullptr);
             }
             if (command_pool_) vkDestroyCommandPool(device_, command_pool_, nullptr);
