@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <iomanip>
+#include <iterator>
 #include <iostream>
 #include <sstream>
 #include <utility>
@@ -96,7 +97,6 @@ VulkanReport probe_vulkan() {
         VkPhysicalDeviceMemoryProperties memory{};
         vkGetPhysicalDeviceMemoryProperties(device, &memory);
 
-        VkPhysicalDeviceQueueFamilyProperties queue_properties_count{};
         std::uint32_t queue_count = 0;
         vkGetPhysicalDeviceQueueFamilyProperties(device, &queue_count, nullptr);
         std::vector<VkQueueFamilyProperties> queues(queue_count);
