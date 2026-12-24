@@ -1,6 +1,6 @@
 # HydraLinux
 
-**Experimental Linux-native compatibility research and Vulkan runtime foundation for CachyOS/NVIDIA.**
+**Experimental Linux-native compatibility research and Vulkan runtime foundation for CachyOS/NVIDIA, distributed as an auto-updating AppImage.**
 
 HydraLinux provides a generic launcher for user-selected Windows executables, a Vulkan presentation test, and a metadata-only interface for user-selected data. It is not currently a playable GTA port.
 
@@ -9,6 +9,8 @@ HydraLinux provides a generic launcher for user-selected Windows executables, a 
 ## Current implementation
 
 - C++20 Linux runtime foundation and Vulkan GPU diagnostics.
+- **Linux AppImage packaging:** every push to `main` produces a downloadable AppImage build artifact; version tags (`v*`) publish a GitHub Release containing the AppImage and `SHA256SUMS`.
+- **Automatic AppImage updates:** when launched as an installed AppImage, HydraLinux checks the latest GitHub Release, downloads the matching AppImage, verifies its SHA-256 checksum, and safely swaps the installed file. Restart the app after the update message to run the new version. Updates require write permission to the AppImage folder and an internet connection.
 - Interactive Vulkan swapchain test with frame submission, presentation, resize handling, and FPS estimate.
 - **Generic Windows game launcher:** opens a native file picker (Zenity or KDialog), accepts an existing `.exe`, creates a HydraLinux compatibility prefix, and launches through detected Steam Proton or Wine.
 - Set `HYDRALINUX_PROTON=/path/to/proton` to select a Proton script explicitly.
@@ -30,7 +32,7 @@ This currently uses the AppImageUpdate utility; HydraLinux does not silently sel
 
 ```bash
 sudo pacman -Syu
-sudo pacman -S --needed base-devel cmake ninja git sdl2 zenity vulkan-headers vulkan-icd-loader vulkan-tools nvidia-utils
+sudo pacman -S --needed base-devel cmake ninja git sdl2 zenity vulkan-headers vulkan-icd-loader vulkan-tools nvidia-utils curl openssl nlohmann-json
 ./scripts/build.sh
 ```
 
