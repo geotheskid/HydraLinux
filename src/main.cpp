@@ -1,5 +1,6 @@
 #include "hydralinux/asset_inventory.hpp"
 #include "hydralinux/game_launcher.hpp"
+#include "hydralinux/launcher_ui.hpp"
 #include "hydralinux/vulkan_probe.hpp"
 #include "hydralinux/window_test.hpp"
 #include "hydralinux/updater.hpp"
@@ -11,16 +12,24 @@
 
 namespace {
 void usage(const char* executable) {
-    std::cout << "HydraLinux experimental runtime foundation\n"
-              << "Usage:\n  " << executable << " --diagnostics\n  "
-              << executable << " --window-test\n  "
-              << executable << " --launch-game\n  "
+    std::cout << "HydraLinux Game Center\n"
+              << "Usage:\n  " << executable << "                 Open desktop launcher\n  "
+              << executable << " --launcher       Open desktop launcher\n  "
+              << executable << " --diagnostics    Inspect Vulkan/GPU runtime\n  "
+              << executable << " --window-test    Run Vulkan presentation test\n  "
+              << executable << " --launch-game    Open executable picker\n  "
               << executable << " --scan-assets <directory>\n";
 }
 }
 
 int main(int argc, char** argv) {
     (void)hydralinux::auto_update_appimage();
+    if (argc == 1 || (argc == 2 && std::string_view(argv[1]) == "--launcher"))
+        return run_hydralinux_launcher();
+    if (argc == 2 && std::string_view(argv[1]) == "--help") {
+        usage(argv[0]);
+        return 0;
+    }
     if (argc == 2 && std::string_view(argv[1]) == "--diagnostics") {
         const auto report = hydralinux::probe_vulkan();
         hydralinux::print_vulkan_report(report);
@@ -38,5 +47,5 @@ int main(int argc, char** argv) {
         return (!ec && std::filesystem::is_directory(root, ec)) ? 0 : 2;
     }
     usage(argv[0]);
-    return argc == 1 ? 0 : 1;
+    return 1;
 }
