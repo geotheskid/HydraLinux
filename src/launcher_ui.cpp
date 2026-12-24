@@ -285,6 +285,13 @@ private:
         SDL_RenderPresent(renderer_);
     }
     void loop() {
+        unsigned long long max_frames = 0;
+        if (const char* value = std::getenv("HYDRALINUX_UI_TEST_FRAMES")) {
+            char* end = nullptr;
+            const auto parsed = std::strtoull(value, &end, 10);
+            if (end != value && *end == '\\0') max_frames = parsed;
+        }
+        unsigned long long frames = 0;
         while (running_) {
             SDL_Event event{};
             while (SDL_PollEvent(&event)) {
@@ -304,6 +311,8 @@ private:
                 }
             }
             draw();
+            ++frames;
+            if (max_frames && frames >= max_frames) running_ = false;
             SDL_Delay(16);
         }
     }
