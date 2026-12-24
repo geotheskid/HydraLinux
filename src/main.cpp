@@ -2,6 +2,7 @@
 #include "hydralinux/game_launcher.hpp"
 #include "hydralinux/vulkan_probe.hpp"
 #include "hydralinux/window_test.hpp"
+#include "hydralinux/updater.hpp"
 
 #include <filesystem>
 #include <iostream>
@@ -19,6 +20,7 @@ void usage(const char* executable) {
 }
 
 int main(int argc, char** argv) {
+    (void)hydralinux::auto_update_appimage();
     if (argc == 2 && std::string_view(argv[1]) == "--diagnostics") {
         const auto report = hydralinux::probe_vulkan();
         hydralinux::print_vulkan_report(report);
