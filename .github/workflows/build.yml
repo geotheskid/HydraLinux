@@ -14,7 +14,7 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y cmake ninja-build g++ libvulkan-dev
+          sudo apt-get install -y cmake ninja-build g++ libvulkan-dev libsdl2-dev
       - name: Check shell scripts
         run: bash -n scripts/build.sh scripts/check-gaming-stack.sh scripts/run-game.sh
       - name: Configure
