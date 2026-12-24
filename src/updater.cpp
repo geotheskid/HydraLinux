@@ -5,6 +5,7 @@
 #include <openssl/sha.h>
 
 #include <array>
+#include <charconv>
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
@@ -99,6 +100,23 @@ std::string sha256(const std::filesystem::path& path) {
     return result;
 }
 
+bool is_newer_version(const std::string& candidate, const std::string& current) {
+    auto parse = [](const std::string& value, std::array<unsigned long long, 3>& parts) {
+        std::istringstream stream(value);
+        std::string token;
+        for (size_t i = 0; i < parts.size(); ++i) {
+            if (!std::getline(stream, token, '.')) return false;
+            const auto result = std::from_chars(token.data(), token.data() + token.size(), parts[i]);
+            if (result.ec != std::errc{} || result.ptr != token.data() + token.size()) return false;
+        }
+        return stream.peek() == std::char_traits<char>::eof();
+    };
+    std::array<unsigned long long, 3> next{};
+    std::array<unsigned long long, 3> installed{};
+    if (!parse(candidate, next) || !parse(current, installed)) return false;
+    return next > installed;
+}
+
 std::string checksum_for(const std::string& sums, const std::string& filename) {
     std::istringstream lines(sums);
     std::string line;
@@ -132,7 +150,7 @@ bool auto_update_appimage() {
         const std::string tag = release.value("tag_name", "");
         const std::string current = HYDRALINUX_VERSION;
         const std::string normalized_tag = (!tag.empty() && tag.front() == 'v') ? tag.substr(1) : tag;
-        if (tag.empty() || normalized_tag == current) return false;
+        if (tag.empty() || !is_newer_version(normalized_tag, current)) return false;
 
         std::string asset_url;
         for (const auto& asset : release.at("assets")) {
