@@ -1,0 +1,2 @@
+# AppImage release packaging is performed by .github/workflows/build.yml.
+# Tag a release with: git tag v0.5.0 && git push origin v0.5.0
