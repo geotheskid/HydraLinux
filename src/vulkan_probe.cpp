@@ -36,7 +36,8 @@ std::int32_t score_device(const GpuInfo& gpu) {
     else if (gpu.device_type == "integrated") score += 400;
     else if (gpu.device_type == "virtual") score += 200;
     if (gpu.is_nvidia) score += 150;
-    if (gpu.has_graphics_queue) score += 100;\n    else score -= 1000;
+    if (gpu.has_graphics_queue) score += 100;
+    else score -= 1000;
     const auto memory_gib = gpu.device_local_bytes / (1024ULL * 1024ULL * 1024ULL);
     score += static_cast<std::int32_t>(std::min<std::uint64_t>(memory_gib, 64ULL) * 10ULL);
     return score;
