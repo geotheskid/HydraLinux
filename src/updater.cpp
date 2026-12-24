@@ -131,7 +131,8 @@ bool auto_update_appimage() {
         const auto release = json::parse(metadata);
         const std::string tag = release.value("tag_name", "");
         const std::string current = HYDRALINUX_VERSION;
-        if (tag.empty() || tag == current) return false;
+        const std::string normalized_tag = (!tag.empty() && tag.front() == 'v') ? tag.substr(1) : tag;
+        if (tag.empty() || normalized_tag == current) return false;
 
         std::string asset_url;
         for (const auto& asset : release.at("assets")) {
