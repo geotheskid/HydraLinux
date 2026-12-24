@@ -117,9 +117,11 @@ VulkanReport probe_vulkan() {
             if ((memory.memoryHeaps[i].flags & VK_MEMORY_HEAP_DEVICE_LOCAL_BIT) != 0)
                 info.device_local_bytes += memory.memoryHeaps[i].size;
         }
-        for (const auto& queue : queues) {
+        for (std::uint32_t queue_index = 0; queue_index < queue_count; ++queue_index) {
+            const auto& queue = queues[queue_index];
             if (queue.queueCount > 0 && (queue.queueFlags & VK_QUEUE_GRAPHICS_BIT) != 0) {
                 info.has_graphics_queue = true;
+                info.graphics_queue_family = queue_index;
                 break;
             }
         }
@@ -135,6 +137,43 @@ VulkanReport probe_vulkan() {
             });
         report.selected_device = static_cast<std::int32_t>(
             std::distance(report.devices.begin(), best));
+    }
+
+    if (report.selected_device < 0) {
+        report.error = "No Vulkan device could be selected";
+    } else {
+        const auto selected = static_cast<std::size_t>(report.selected_device);
+        const auto& gpu = report.devices[selected];
+        if (!gpu.has_graphics_queue) {
+            report.error = "Selected Vulkan device has no graphics-capable queue";
+        } else {
+            const float queue_priority = 1.0F;
+            VkDeviceQueueCreateInfo queue_create{};
+            queue_create.sType = VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO;
+            queue_create.queueFamilyIndex = gpu.graphics_queue_family;
+            queue_create.queueCount = 1;
+            queue_create.pQueuePriorities = &queue_priority;
+
+            VkDeviceCreateInfo device_create{};
+            device_create.sType = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO;
+            device_create.queueCreateInfoCount = 1;
+            device_create.pQueueCreateInfos = &queue_create;
+
+            VkDevice logical_device = VK_NULL_HANDLE;
+            const VkResult device_result = vkCreateDevice(
+                devices[selected], &device_create, nullptr, &logical_device);
+            if (device_result != VK_SUCCESS) {
+                report.error = "vkCreateDevice failed with VkResult " +
+                               std::to_string(device_result);
+            } else {
+                VkQueue graphics_queue = VK_NULL_HANDLE;
+                vkGetDeviceQueue(logical_device, gpu.graphics_queue_family, 0, &graphics_queue);
+                report.logical_device_created = graphics_queue != VK_NULL_HANDLE;
+                if (!report.logical_device_created)
+                    report.error = "Vulkan logical device was created but its graphics queue is null";
+                vkDestroyDevice(logical_device, nullptr);
+            }
+        }
     }
 
     vkDestroyInstance(instance, nullptr);
@@ -168,6 +207,8 @@ void print_vulkan_report(const VulkanReport& report) {
     }
     if (report.selected_device >= 0)
         std::cout << "Preferred device index: " << report.selected_device << "\n";
+    std::cout << "Logical device + graphics queue smoke test: "
+              << (report.logical_device_created ? "passed" : "failed") << "\n";
 }
 
 }
