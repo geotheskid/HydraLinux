@@ -1,68 +1,85 @@
 # HydraLinux
 
-**Experimental Linux-native compatibility research and Vulkan runtime foundation for CachyOS/NVIDIA, distributed as an auto-updating AppImage.**
+**Experimental Linux gaming compatibility runtime and Vulkan diagnostics foundation for CachyOS/Arch-based systems.**
 
-HydraLinux provides a generic launcher for user-selected Windows executables, a Vulkan presentation test, and a metadata-only interface for user-selected data. It is not currently a playable GTA port.
+HydraLinux provides a generic Windows executable launcher, host gaming-stack setup/diagnostics, a Vulkan presentation test, and AppImage releases. It is not a native GTA port and does not guarantee compatibility with any particular commercial game.
 
-> No proprietary game executable, copyrighted assets, console decryption keys, DRM circumvention, or game-specific copyrighted code is included. The launcher does not bypass licensing or protection checks. A file selection does not prove ownership or guarantee compatibility.
+> No proprietary game executable, copyrighted assets, DRM circumvention, console decryption keys, or game-specific copyrighted code is included. HydraLinux does not bypass licensing, account checks, or anti-cheat.
 
-## Current implementation
+## Runtime support
 
-- C++20 Linux runtime foundation and Vulkan GPU diagnostics.
-- **Linux AppImage packaging:** every push to `main` produces a downloadable AppImage build artifact; version tags (`v*`) publish a GitHub Release containing the AppImage and `SHA256SUMS`.
-- **Automatic AppImage updates:** when launched as an installed AppImage, HydraLinux checks the latest GitHub Release, downloads the matching AppImage, verifies its SHA-256 checksum, and safely swaps the installed file. Restart the app after the update message to run the new version. Updates require write permission to the AppImage folder and an internet connection.
-- Interactive Vulkan swapchain test with frame submission, presentation, resize handling, and FPS estimate.
-- **Generic Windows game launcher:** opens a native file picker (Zenity or KDialog), accepts an existing `.exe`, creates a HydraLinux compatibility prefix, and launches through detected Steam Proton or Wine.
-- Set `HYDRALINUX_PROTON=/path/to/proton` to select a Proton script explicitly.
-- Metadata-only asset inventory; CMake/Ninja build and CI tests.
+- Generic `.exe` selection and launch through detected Steam Proton, with Wine as a fallback.
+- CachyOS/Arch gaming-stack bootstrap: Steam, Wine/Winetricks, Vulkan tools and 32-bit Vulkan loader, Gamescope, MangoHud, GOverlay, GameMode, and a native file picker.
+- Read-only runtime diagnostics for Steam, Vulkan, NVIDIA driver status, and optional performance tools.
+- Proton manages its matched DXVK and VKD3D-Proton components; HydraLinux does not install competing global copies.
+- Optional Gamescope/MangoHud wrapper for performance overlays, frame caps, and supported upscaling.
+- C++20 Vulkan GPU diagnostics and interactive Vulkan swapchain smoke test.
 
-The Vulkan window test is not yet a 3D renderer. The launcher is a generic Proton/Wine frontend, not an emulator or game compatibility guarantee. Some games require their official store client, online services, or anti-cheat support and may not work when launched directly.
+## Install gaming prerequisites (CachyOS/Arch)
 
-## AppImage and GitHub updates
-
-GitHub Actions builds an x86_64 `.AppImage` on every push to `main` and updates the `nightly` prerelease. Version tags such as `v0.5.0` publish versioned GitHub Releases. The AppImage contains update metadata for the nightly GitHub release; apply an update with the upstream AppImageUpdate tool:
+Make sure the multilib repository is enabled in `/etc/pacman.conf`, then run:
 
 ```bash
-appimageupdatetool ./HydraLinux-x86_64.AppImage
+bash scripts/setup-gaming-stack.sh
 ```
 
-This currently uses the AppImageUpdate utility; HydraLinux does not silently self-update from inside the app yet. See [docs/APPIMAGE_UPDATES.md](docs/APPIMAGE_UPDATES.md).
+Review the package list and confirm before installation. The script does not replace the kernel or force a GPU driver change. Keep NVIDIA kernel-module and userspace packages matched; reboot after driver updates when required by your distribution.
 
-## Build on CachyOS
+Open Steam, install a current Proton version through Steam's Compatibility settings, and enable Steam Play for supported titles. Proton supplies compatible DXVK/VKD3D-Proton versions as part of its runtime. Do not stack separate global copies on top.
+
+Check the host:
 
 ```bash
-sudo pacman -Syu
-sudo pacman -S --needed base-devel cmake ninja git sdl2 zenity vulkan-headers vulkan-icd-loader vulkan-tools nvidia-utils curl openssl nlohmann-json
-./scripts/build.sh
+bash scripts/check-gaming-stack.sh
 ```
 
-## Launch a game
+## Launch
 
-Install Steam and a Proton version through Steam, or install Wine. Run:
+Build HydraLinux, then run:
 
 ```bash
 ./build/hydralinux --launch-game
 ```
 
-A file picker opens. Choose the game's main Windows `.exe`. HydraLinux tries Steam Proton first, then Wine. Install `kdialog` instead of `zenity` if preferred. You can set a Proton script explicitly:
+The file picker accepts a Windows `.exe`. HydraLinux tries detected Steam Proton first, then Wine. You can explicitly select a Proton script:
 
 ```bash
 HYDRALINUX_PROTON="/path/to/Proton - Experimental/proton" ./build/hydralinux --launch-game
 ```
 
-The first launch may take time while the compatibility prefix is initialized. The default prefix is stored under `~/.local/share/hydralinux/` (or `$XDG_DATA_HOME/hydralinux`). Use only software and data you are authorized to run. HydraLinux does not bypass DRM, account checks, anti-cheat, encryption, or game licensing restrictions.
+The generic executable path may not provide a game's required Steam app identity, launcher arguments, publisher client, online services, or anti-cheat. When required, launch through the game's official supported platform instead of selecting the executable directly. No runtime can make unsupported GPU features, insufficient hardware, or game-specific incompatibilities disappear.
 
-## Vulkan test and diagnostics
+## Performance tools
+
+```bash
+HYDRALINUX_MANGOHUD=1 HYDRALINUX_GAMESCOPE=1 \
+  HYDRALINUX_FPS_LIMIT=60 HYDRALINUX_UPSCALER=fsr \
+  bash scripts/run-game.sh <game-launch-command>
+```
+
+Gamescope and upscaling are optional and hardware/compositor dependent. Measure FPS, 1% lows, frametimes, GPU/CPU utilization, temperatures, and VRAM before claiming a performance improvement. See [docs/PERFORMANCE_STACK.md](docs/PERFORMANCE_STACK.md) and [docs/BENCHMARKING.md](docs/BENCHMARKING.md).
+
+## Build on CachyOS
+
+```bash
+sudo pacman -Syu
+sudo pacman -S --needed base-devel cmake ninja git sdl2 zenity vulkan-headers vulkan-icd-loader vulkan-tools curl openssl nlohmann-json
+./scripts/build.sh
+```
+
+## AppImage and updates
+
+Every successful push build publishes a uniquely versioned GitHub Release with the x86_64 AppImage and SHA-256 checksum. The AppImage updater checks the latest release and verifies the downloaded checksum before replacing the installed AppImage. Updates require internet access and write permission to the AppImage's folder; restart after an update.
+
+See [docs/APPIMAGE_UPDATES.md](docs/APPIMAGE_UPDATES.md).
+
+## Tests
 
 ```bash
 ./build/hydralinux --window-test
 ./build/hydralinux --diagnostics
 ctest --test-dir build --output-on-failure
 ```
-
-## Performance architecture
-
-HydraLinux can use upstream Proton/Wine, DXVK, VKD3D-Proton, Gamescope, and MangoHud. These remain separately installed and licensed. See [docs/PERFORMANCE_STACK.md](docs/PERFORMANCE_STACK.md) and [docs/BENCHMARKING.md](docs/BENCHMARKING.md).
 
 ## License
 
