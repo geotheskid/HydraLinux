@@ -289,7 +289,7 @@ private:
         if (const char* value = std::getenv("HYDRALINUX_UI_TEST_FRAMES")) {
             char* end = nullptr;
             const auto parsed = std::strtoull(value, &end, 10);
-            if (end != value && *end == '\\0') max_frames = parsed;
+            if (end != value && *end == '\0') max_frames = parsed;
         }
         unsigned long long frames = 0;
         while (running_) {
