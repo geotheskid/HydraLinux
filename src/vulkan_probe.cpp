@@ -61,7 +61,7 @@ VulkanReport probe_vulkan() {
     app.applicationVersion = VK_MAKE_VERSION(0, 2, 0);
     app.pEngineName = "HydraLinux Runtime";
     app.engineVersion = VK_MAKE_VERSION(0, 2, 0);
-    app.apiVersion = VK_API_VERSION_1_1;
+    app.apiVersion = std::min(loader_version, VK_API_VERSION_1_1);
 
     VkInstanceCreateInfo create{};
     create.sType = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO;
