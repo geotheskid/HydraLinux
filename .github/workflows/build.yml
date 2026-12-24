@@ -47,7 +47,9 @@ jobs:
             --icon-file AppDir/usr/share/icons/hicolor/scalable/apps/hydralinux.svg \
             --updateinformation "zsync|https://github.com/geotheskid/HydraLinux/releases/download/nightly/HydraLinux-x86_64.AppImage.zsync" \
             --output appimage
-          mv HydraLinux*.AppImage HydraLinux-x86_64.AppImage
+          appimage="$(find . -maxdepth 1 -type f -name '*.AppImage' -print -quit)"
+          test -n "$appimage"
+          if [ "$appimage" != "./HydraLinux-x86_64.AppImage" ]; then mv "$appimage" HydraLinux-x86_64.AppImage; fi
           test -s HydraLinux-x86_64.AppImage
           test -s HydraLinux-x86_64.AppImage.zsync
       - name: Upload AppImage build
