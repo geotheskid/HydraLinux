@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(HydraLinux VERSION 0.3.0 LANGUAGES CXX)
+project(HydraLinux VERSION 0.4.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -13,6 +13,7 @@ add_executable(hydralinux
   src/vulkan_probe.cpp
   src/asset_inventory.cpp
   src/window_test.cpp
+  src/game_launcher.cpp
 )
 target_include_directories(hydralinux PRIVATE include)
 target_link_libraries(hydralinux PRIVATE Vulkan::Vulkan SDL2::SDL2)
@@ -32,5 +33,4 @@ if(BUILD_TESTING)
   )
   add_test(NAME asset_inventory COMMAND asset_inventory_test)
 endif()
-
 install(TARGETS hydralinux RUNTIME DESTINATION bin)
