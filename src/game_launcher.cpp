@@ -18,6 +18,8 @@
 namespace fs = std::filesystem;
 namespace hydralinux {
 namespace {
+std::optional<fs::path> find_on_path(const std::string& executable);
+
 std::optional<std::string> read_command_output(const char* command) {
     FILE* pipe = popen(command, "r");
     if (!pipe) return std::nullopt;
