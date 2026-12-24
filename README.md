@@ -2,7 +2,7 @@
 
 **Experimental Linux gaming compatibility runtime and Vulkan diagnostics foundation for CachyOS/Arch-based systems.**
 
-HydraLinux provides a generic Windows executable launcher, host gaming-stack setup/diagnostics, a Vulkan presentation test, and AppImage releases. It is not a native GTA port and does not guarantee compatibility with any particular commercial game.
+HydraLinux opens into a custom dark-violet desktop game center. Browse to a Windows .exe in your own game installation, save that selection, and launch it through detected Steam Proton or Wine. It also provides host gaming-stack setup/diagnostics, a Vulkan presentation test, and AppImage releases. It is not a native GTA port and does not guarantee compatibility with any particular commercial game.
 
 > No proprietary game executable, copyrighted assets, DRM circumvention, console decryption keys, or game-specific copyrighted code is included. HydraLinux does not bypass licensing, account checks, or anti-cheat.
 
@@ -63,7 +63,7 @@ Gamescope and upscaling are optional and hardware/compositor dependent. Measure 
 
 ```bash
 sudo pacman -Syu
-sudo pacman -S --needed base-devel cmake ninja git sdl2 zenity vulkan-headers vulkan-icd-loader vulkan-tools curl openssl nlohmann-json
+sudo pacman -S --needed base-devel cmake ninja git sdl2 sdl2_ttf ttf-dejavu zenity pkgconf vulkan-headers vulkan-icd-loader vulkan-tools curl openssl nlohmann-json
 ./scripts/build.sh
 ```
 
