@@ -2,22 +2,23 @@
 
 **Experimental Linux-native compatibility research for CachyOS and NVIDIA GPUs.**
 
-HydraLinux is a research framework, not a playable GTA port. Its first milestone is a reproducible Linux/Vulkan runtime foundation, GPU diagnostics, and a manifest-oriented interface for user-selected, lawfully accessible game data.
+HydraLinux is a research framework, not a playable GTA port. Its current milestone is a reproducible Linux/Vulkan runtime foundation, GPU diagnostics, and a manifest-oriented interface for user-selected, lawfully accessible game data.
 
 > No proprietary game executable, copyrighted assets, console decryption keys, DRM circumvention, or game-specific copyrighted code is included. This repository does not claim to decrypt Xbox dumps or run GTA.
 
-## Current scope
+## Current implementation
 
 - C++20 Linux runtime foundation.
 - Vulkan loader/device discovery and NVIDIA vendor identification.
-- GPU diagnostics for device name, vendor/device IDs, API version, and driver version.
+- GPU capability reporting: device class, graphics queue, device-local memory, Vulkan API, driver version, and maximum 2D image dimension.
+- Transparent GPU candidate ranking for a future renderer.
 - Safe asset-root inventory (relative filenames and byte sizes only).
-- CMake/Ninja build and automated GitHub Actions build/test workflow.
-- Regression tests for filesystem inventory behavior.
+- CMake/Ninja build, regression tests, and GitHub Actions build/test workflow.
+- Read-only host gaming-stack checker.
 
 ## Status
 
-Early scaffold. This is not yet a game runtime, emulator, renderer, or GTA port. A successful build only verifies this foundation compiles and its current tests pass; it does not establish compatibility with any commercial game.
+Early scaffold. This is not yet a game runtime, emulator, renderer, or GTA port. A successful build verifies only that this foundation compiles and its current tests pass; it does not establish compatibility with any commercial game.
 
 ## Build on CachyOS
 
@@ -34,6 +35,12 @@ Run diagnostics:
 ./build/hydralinux --diagnostics
 ```
 
+Check optional gaming components (read-only):
+
+```bash
+bash scripts/check-gaming-stack.sh
+```
+
 Inventory a user-selected data directory:
 
 ```bash
@@ -48,17 +55,23 @@ ctest --test-dir build --output-on-failure
 
 The scanner reports filenames, sizes, and aggregate counts only. It does not parse, decrypt, modify, or execute proprietary package formats.
 
-## Architecture roadmap
+## Performance architecture
+
+HydraLinux will integrate established upstream components instead of reimplementing their low-level work: Proton/Wine for the compatibility environment, DXVK for D3D9/10/11, VKD3D-Proton for D3D12, Gamescope for optional presentation/scaling, and MangoHud for repeatable performance measurements. These are optional, independently licensed dependencies; HydraLinux does not bundle or replace their binaries.
+
+See [docs/PERFORMANCE_STACK.md](docs/PERFORMANCE_STACK.md) for the component roles, NVIDIA considerations, and benchmark rules.
+
+## Roadmap
 
 1. **Platform layer** — Linux process, filesystem, threading, and logging.
-2. **Graphics layer** — Vulkan instance/device selection, capability reporting, and later a minimal renderer.
+2. **Graphics layer** — Vulkan instance/device selection, capability reporting, then a minimal renderer.
 3. **Asset interface** — user-selected data roots and documented, lawful metadata interfaces.
 4. **Compatibility research** — generic, documented interfaces and formats that can be implemented lawfully.
 5. **Frontend** — diagnostics and eventually a launcher once a supported runtime exists.
 
 ## NVIDIA notes
 
-HydraLinux identifies Vulkan physical devices with NVIDIA's PCI vendor ID (`0x10DE`). It does not hard-code a GPU model or promise DLSS, Reflex, ray tracing, or game compatibility. Those depend on hardware, driver support, extensions, and a functioning renderer.
+HydraLinux identifies NVIDIA devices using PCI vendor ID `0x10DE`. The current ranking is a visible heuristic, not a final device-selection contract. It does not promise DLSS, Reflex, ray tracing, frame generation, or game compatibility. Those require a working renderer, supported hardware, driver extensions, and validation on the target system.
 
 ## Contributing
 
