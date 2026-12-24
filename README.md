@@ -16,6 +16,16 @@ HydraLinux provides a generic launcher for user-selected Windows executables, a 
 
 The Vulkan window test is not yet a 3D renderer. The launcher is a generic Proton/Wine frontend, not an emulator or game compatibility guarantee. Some games require their official store client, online services, or anti-cheat support and may not work when launched directly.
 
+## AppImage and GitHub updates
+
+GitHub Actions builds an x86_64 `.AppImage` on every push to `main` and updates the `nightly` prerelease. Version tags such as `v0.5.0` publish versioned GitHub Releases. The AppImage contains update metadata for the nightly GitHub release; apply an update with the upstream AppImageUpdate tool:
+
+```bash
+appimageupdatetool ./HydraLinux-x86_64.AppImage
+```
+
+This currently uses the AppImageUpdate utility; HydraLinux does not silently self-update from inside the app yet. See [docs/APPIMAGE_UPDATES.md](docs/APPIMAGE_UPDATES.md).
+
 ## Build on CachyOS
 
 ```bash
