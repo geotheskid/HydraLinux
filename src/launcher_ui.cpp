@@ -131,7 +131,7 @@ private:
     void text(const std::string& value, int x, int y, SDL_Color color, int size = 18) {
         TTF_Font* use = nullptr;
         for (const auto& item : fonts_) if (item.first == size) { use = item.second; break; }
-        if (!use && !fonts_.empty()) use = fonts_[6].second;
+        if (!use && !fonts_.empty()) use = fonts_.front().second;
         if (!use) return;
         SDL_Surface* surface = TTF_RenderUTF8_Blended(use, value.c_str(), color);
         if (!surface) return;
