@@ -11,10 +11,10 @@ HydraLinux is a research framework, not a playable GTA port. Its current milesto
 - C++20 Linux runtime foundation.
 - Vulkan loader/device discovery and NVIDIA vendor identification.
 - GPU capability reporting: device class, graphics queue, device-local memory, Vulkan API, driver version, and maximum 2D image dimension.
-- Transparent GPU candidate ranking for a future renderer.
+- Transparent GPU candidate ranking and a logical-device/graphics-queue smoke test.
 - Safe asset-root inventory (relative filenames and byte sizes only).
 - CMake/Ninja build, regression tests, and GitHub Actions build/test workflow.
-- Read-only host gaming-stack checker.
+- Read-only host gaming-stack checker and optional Gamescope/MangoHud launch wrapper.
 
 ## Status
 
@@ -41,6 +41,18 @@ Check optional gaming components (read-only):
 bash scripts/check-gaming-stack.sh
 ```
 
+Optional test-program launch with MangoHud:
+
+```bash
+bash scripts/run-game.sh /path/to/your/test-program
+```
+
+Optional Gamescope + MangoHud (when Gamescope and mangoapp are installed):
+
+```bash
+HYDRALINUX_GAMESCOPE=1 bash scripts/run-game.sh /path/to/your/test-program
+```
+
 Inventory a user-selected data directory:
 
 ```bash
@@ -59,12 +71,12 @@ The scanner reports filenames, sizes, and aggregate counts only. It does not par
 
 HydraLinux will integrate established upstream components instead of reimplementing their low-level work: Proton/Wine for the compatibility environment, DXVK for D3D9/10/11, VKD3D-Proton for D3D12, Gamescope for optional presentation/scaling, and MangoHud for repeatable performance measurements. These are optional, independently licensed dependencies; HydraLinux does not bundle or replace their binaries.
 
-See [docs/PERFORMANCE_STACK.md](docs/PERFORMANCE_STACK.md) for the component roles, NVIDIA considerations, and benchmark rules.
+See [docs/PERFORMANCE_STACK.md](docs/PERFORMANCE_STACK.md) for the component roles and NVIDIA considerations, and [docs/BENCHMARKING.md](docs/BENCHMARKING.md) for repeatable FPS/frametime testing.
 
 ## Roadmap
 
 1. **Platform layer** — Linux process, filesystem, threading, and logging.
-2. **Graphics layer** — Vulkan instance/device selection, capability reporting, then a minimal renderer.
+2. **Graphics layer** — Vulkan instance/device selection, capability reporting, then a minimal renderer and presentation path.
 3. **Asset interface** — user-selected data roots and documented, lawful metadata interfaces.
 4. **Compatibility research** — generic, documented interfaces and formats that can be implemented lawfully.
 5. **Frontend** — diagnostics and eventually a launcher once a supported runtime exists.
