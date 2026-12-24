@@ -1,6 +1,8 @@
 cmake_minimum_required(VERSION 3.20)
 project(HydraLinux VERSION 0.5.0 LANGUAGES CXX)
 
+set(HYDRALINUX_BUILD_VERSION "${PROJECT_VERSION}" CACHE STRING "Version embedded in this HydraLinux build")
+
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -21,7 +23,7 @@ add_executable(hydralinux
 )
 target_include_directories(hydralinux PRIVATE include)
 target_link_libraries(hydralinux PRIVATE Vulkan::Vulkan SDL2::SDL2 CURL::libcurl OpenSSL::Crypto nlohmann_json::nlohmann_json)
-target_compile_definitions(hydralinux PRIVATE HYDRALINUX_VERSION="${PROJECT_VERSION}")
+target_compile_definitions(hydralinux PRIVATE HYDRALINUX_VERSION="${HYDRALINUX_BUILD_VERSION}")
 target_compile_options(hydralinux PRIVATE
   $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Wconversion;-Wshadow>
 )
