@@ -75,7 +75,8 @@ jobs:
           APPIMAGE_EXTRACT_AND_RUN=1 ./linuxdeploy.AppImage --appdir AppDir --executable AppDir/usr/bin/hydralinux --desktop-file AppDir/hydralinux.desktop --icon-file AppDir/hydralinux.svg --output appimage
           APPIMAGE_FILE=$(find . -maxdepth 1 -type f -name "*.AppImage" ! -name "linuxdeploy.AppImage" -print -quit)
           test -n "$APPIMAGE_FILE"
-          if [[ "$APPIMAGE_FILE" != "HydraLinux-x86_64.AppImage" ]]; then
+          APPIMAGE_BASENAME="${APPIMAGE_FILE##*/}"
+          if [[ "$APPIMAGE_BASENAME" != "HydraLinux-x86_64.AppImage" ]]; then
             mv "$APPIMAGE_FILE" HydraLinux-x86_64.AppImage
           fi
           test -s HydraLinux-x86_64.AppImage
