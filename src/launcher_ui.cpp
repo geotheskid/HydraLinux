@@ -14,6 +14,7 @@
 #include <string>
 #include <utility>
 #include <vector>
+#include <cstdlib>
 
 namespace fs = std::filesystem;
 
@@ -33,6 +34,32 @@ struct Palette {
     SDL_Color line{57, 48, 78, 255};
 };
 Palette c;
+
+fs::path log_file() {
+    const char* xdg = std::getenv("XDG_STATE_HOME");
+    const char* home = std::getenv("HOME");
+    fs::path root = xdg && *xdg ? fs::path(xdg) :
+                    home && *home ? fs::path(home) / ".local/state" : fs::temp_directory_path();
+    return root / "hydralinux" / "launcher.log";
+}
+
+void log_message(const std::string& message) {
+    std::error_code ec;
+    fs::create_directories(log_file().parent_path(), ec);
+    std::ofstream out(log_file(), std::ios::app);
+    if (out) out << message << '\\n';
+    std::fprintf(stderr, "HydraLinux: %s\\n", message.c_str());
+}
+
+void show_startup_error(const std::string& message) {
+    log_message(message);
+    if (std::system("command -v zenity >/dev/null 2>&1") == 0) {
+        const std::string command = "zenity --error --title='HydraLinux could not start' --text='The launcher could not initialize its desktop window. Open ~/.local/state/hydralinux/launcher.log for details.' 2>/dev/null";
+        (void)std::system(command.c_str());
+    } else if (std::system("command -v kdialog >/dev/null 2>&1") == 0) {
+        (void)std::system("kdialog --error 'HydraLinux could not initialize its desktop window. See ~/.local/state/hydralinux/launcher.log.' --title 'HydraLinux startup failed' 2>/dev/null");
+    }
+}
 
 fs::path config_file() {
     const char* xdg = std::getenv("XDG_CONFIG_HOME");
@@ -55,10 +82,18 @@ public:
         window_ = SDL_CreateWindow("HydraLinux | Game Center",
             SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, kWidth, kHeight,
             SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI);
-        if (!window_) { TTF_Quit(); SDL_Quit(); return 2; }
+        if (!window_) {
+            const std::string error = std::string("Could not create launcher window: ") + SDL_GetError();
+            show_startup_error(error);
+            TTF_Quit(); SDL_Quit(); return 2;
+        }
         renderer_ = SDL_CreateRenderer(window_, -1, SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
         if (!renderer_) renderer_ = SDL_CreateRenderer(window_, -1, SDL_RENDERER_SOFTWARE);
-        if (!renderer_) { SDL_DestroyWindow(window_); TTF_Quit(); SDL_Quit(); return 2; }
+        if (!renderer_) {
+            const std::string error = std::string("Could not create launcher renderer: ") + SDL_GetError();
+            show_startup_error(error);
+            SDL_DestroyWindow(window_); TTF_Quit(); SDL_Quit(); return 2;
+        }
         load_font();
         load_selection();
         loop();
