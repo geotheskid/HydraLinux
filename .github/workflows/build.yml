@@ -43,6 +43,8 @@ jobs:
           cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release "${VERSION_ARG[@]}"
       - name: Build
         run: cmake --build build --parallel
+      - name: Launcher UI smoke test (SDL under Xvfb)
+        run: xvfb-run -a env HYDRALINUX_UI_TEST_FRAMES=8 ./build/hydralinux --launcher
       - name: Unit tests
         run: ctest --test-dir build --output-on-failure
       - name: Vulkan swapchain smoke test (Mesa software GPU under Xvfb)
