@@ -16,7 +16,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y cmake ninja-build g++ libvulkan-dev
       - name: Check shell scripts
-        run: bash -n scripts/build.sh scripts/check-gaming-stack.sh
+        run: bash -n scripts/build.sh scripts/check-gaming-stack.sh scripts/run-game.sh
       - name: Configure
         run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
       - name: Build
