@@ -14,12 +14,25 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y cmake ninja-build g++ libvulkan-dev libsdl2-dev
+          sudo apt-get install -y cmake ninja-build g++ libvulkan-dev libsdl2-dev mesa-vulkan-drivers xvfb xauth
       - name: Check shell scripts
         run: bash -n scripts/build.sh scripts/check-gaming-stack.sh scripts/run-game.sh
       - name: Configure
         run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
       - name: Build
         run: cmake --build build --parallel
-      - name: Test
+      - name: Unit tests
         run: ctest --test-dir build --output-on-failure
+      - name: Vulkan swapchain smoke test (Mesa software GPU under Xvfb)
+        run: xvfb-run -a env HYDRALINUX_TEST_FRAMES=120 ./build/hydralinux --window-test
+      - name: Package Linux test executable
+        run: |
+          mkdir -p package
+          cp build/hydralinux README.md package/
+          tar -czf hydralinux-linux-x86_64.tar.gz -C package .
+      - name: Upload Linux test build
+        uses: actions/upload-artifact@v4
+        with:
+          name: hydralinux-linux-x86_64
+          path: hydralinux-linux-x86_64.tar.gz
+          if-no-files-found: error
