@@ -46,7 +46,7 @@ public:
         if (const char* limit = std::getenv("HYDRALINUX_TEST_FRAMES")) {
             char* end = nullptr;
             const auto parsed = std::strtoull(limit, &end, 10);
-            if (end != limit && *end == '\\0') max_test_frames_ = parsed;
+            if (end != limit && *end == '\0') max_test_frames_ = parsed;
         }
         if (SDL_Init(SDL_INIT_VIDEO) != 0)
             throw std::runtime_error(std::string("SDL_Init: ") + SDL_GetError());
@@ -393,7 +393,8 @@ private:
         int w = 0, h = 0;
         SDL_Vulkan_GetDrawableSize(window_, &w, &h);
         while (w == 0 || h == 0) {
-            SDL_WaitEvent(nullptr);
+            SDL_Event wait_event{};
+            SDL_WaitEvent(&wait_event);
             SDL_Vulkan_GetDrawableSize(window_, &w, &h);
         }
         vk_check(vkDeviceWaitIdle(device_), "vkDeviceWaitIdle");
