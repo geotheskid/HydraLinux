@@ -1,9 +1,9 @@
 [Desktop Entry]
 Type=Application
-Name=HydraLinux
-Comment=HydraLinux runtime and compatibility launcher
+Name=HydraLinux Game Center
+Comment=Custom Linux game launcher and compatibility runtime
 Exec=hydralinux
 Icon=hydralinux
-Terminal=true
+Terminal=false
 Categories=Game;Utility;
 StartupNotify=true
